@@ -1,0 +1,7 @@
+{% if kit.status == 'available' %}
+  <span class="status status-free">Доступен</span>
+{% elif kit.status == 'active' %}
+  <span class="status status-busy">Выдан</span>
+{% else %}
+  <span class="status status-busy">На проверке</span>
+{% endif %}
