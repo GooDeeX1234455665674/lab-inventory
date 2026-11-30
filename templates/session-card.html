@@ -1,0 +1,44 @@
+{% macro photo_link(loan_id, at_return, label, description) %}
+  {% set url = url_for('session_photo', loan_id=loan_id, at_return=at_return) %}
+  <a class="session-photo" href="{{ url }}">
+    <img src="{{ url }}" alt="{{ description }}" loading="lazy">
+    <span>{{ label }}</span>
+  </a>
+{% endmacro %}
+
+{% macro session_details(loan, show_student=false) %}
+  <div class="session-body">
+    <div class="session-details">
+      <h3>{{ loan.kit_name }}</h3>
+      {% if show_student %}
+        <p class="student-line">{{ loan.student_name }}</p>
+        {% if loan.faculty and loan.study_group %}
+          <p class="muted student-group">{{ loan.faculty }} · {{ loan.study_group }}</p>
+        {% endif %}
+      {% endif %}
+      <dl class="session-times">
+        <dt>Начало</dt><dd>{{ loan.borrowed_at | irkutsk_time }}</dd>
+        {% if loan.due_at %}
+          <dt>Конец пары</dt><dd>{{ loan.due_at | irkutsk_time }}</dd>
+        {% endif %}
+        {% if loan.returned_at %}
+          <dt>Завершение</dt><dd>{{ loan.returned_at | irkutsk_time }}{% if loan.end_reason == 'early' %} · досрочно{% endif %}</dd>
+        {% endif %}
+        {% if loan.checked_at %}
+          <dt>Проверка</dt><dd>{{ loan.checked_at | irkutsk_time }}</dd>
+        {% endif %}
+      </dl>
+      {% if loan.missing %}<span class="status status-busy">Студент отметил недостачу</span>{% endif %}
+    </div>
+    {% if loan.has_photo or loan.has_return_photo %}
+      <div class="session-photos">
+        {% if loan.has_photo %}
+          {{ photo_link(loan.id, false, 'При получении', 'Содержимое ящика при получении комплекта') }}
+        {% endif %}
+        {% if loan.has_return_photo %}
+          {{ photo_link(loan.id, true, 'Перед сдачей', 'Содержимое ящика при возврате комплекта') }}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}

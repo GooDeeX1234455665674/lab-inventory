@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ kit.name }} · Учёт оборудования{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('scan') }}">← Сканер</a>
+  <div class="page-heading">
+    <div class="card-top kit-meta">
+      <span class="category">{{ kit.category }}</span>
+      {% include 'kit-status.html' %}
+    </div>
+    <h1>{{ kit.name }}</h1>
+    <p>{{ kit.description }}</p>
+  </div>
+  <section class="panel intake">
+    <h2>Состав комплекта</h2>
+    <ul class="contents-list">
+      {% for item in kit.contents.splitlines() %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+    {% if kit.status == 'available' %}
+      <form class="photo-form" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="photo"><strong>Фото при получении</strong></label>
+        <p id="photo-hint" class="muted">Откройте ящик и снимите детали так, чтобы их было видно на фото.</p>
+        <input id="photo" name="photo" type="file" accept="image/*" capture="environment" aria-describedby="photo-hint" required>
+        <label class="check-option"><input type="checkbox" name="missing" value="1"> В комплекте не хватает деталей</label>
+        <button class="button" type="submit">Начать сессию</button>
+        <p class="muted">Длительность пары — {{ minutes }} мин.</p>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

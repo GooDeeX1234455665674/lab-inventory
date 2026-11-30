@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Учёт оборудования{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('home') }}">Учёт оборудования</a>
+      <nav aria-label="Основное меню">
+        {% if g.user %}
+          {% if g.user.role == 'teacher' %}
+            <a href="{{ url_for('teacher_dashboard') }}" {% if request.endpoint == 'teacher_dashboard' %}aria-current="page"{% endif %}>Кабинет преподавателя</a>
+          {% else %}
+            <a href="{{ url_for('scan') }}" {% if request.endpoint == 'scan' %}aria-current="page"{% endif %}>Сканер</a>
+            <a href="{{ url_for('my_loans') }}" {% if request.endpoint == 'my_loans' %}aria-current="page"{% endif %}>Мои сессии</a>
+            <a href="{{ url_for('catalog') }}" {% if request.endpoint == 'catalog' %}aria-current="page"{% endif %}>Каталог</a>
+          {% endif %}
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nav-button" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('register') }}" {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>Регистрация</a>
+          <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Вход</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

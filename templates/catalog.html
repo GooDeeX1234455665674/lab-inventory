@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Каталог · Учёт оборудования{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Лабораторные наборы</h1>
+    <p>Для выдачи отсканируйте QR-код на коробке.</p>
+  </div>
+  <div class="card-grid">
+    {% for kit in kits %}
+      <article class="panel kit-card">
+        <div class="card-top">
+          <span class="category">{{ kit.category }}</span>
+          {% include 'kit-status.html' %}
+        </div>
+        <h2>{{ kit.name }}</h2>
+        <p>{{ kit.description }}</p>
+      </article>
+    {% endfor %}
+  </div>
+  <a class="button below-grid" href="{{ url_for('scan') }}">Открыть сканер</a>
+{% endblock %}

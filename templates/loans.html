@@ -1,0 +1,44 @@
+{% from 'session-card.html' import session_details %}
+{% extends 'base.html' %}
+{% block title %}Мои сессии · Учёт оборудования{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='sessions.js') }}"></script>{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Мои сессии</h1>
+    <p>{{ g.user.name }} · {{ g.user.study_group }}{% if loans %} · Время Иркутска{% endif %}</p>
+  </div>
+  {% if loans %}
+    <div class="loan-list" data-server-now="{{ server_now }}">
+      {% for loan in loans %}
+        <article class="panel session-card">
+          <div class="session-status">
+            {% if loan.checked_at %}
+              <span class="status status-free">Проверена</span>
+            {% elif loan.returned_at %}
+              <span class="status status-busy">Передана на проверку</span>
+            {% else %}
+              <span class="status status-free">Активна</span>
+              <span class="countdown" data-deadline="{{ loan.due_at }}"></span>
+            {% endif %}
+          </div>
+          {{ session_details(loan) }}
+          {% if not loan.returned_at %}
+            <form class="photo-form session-actions" action="{{ url_for('close_session', loan_id=loan.id) }}" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label for="return-photo-{{ loan.id }}"><strong>Фото перед сдачей</strong></label>
+              <p class="muted" id="return-photo-hint-{{ loan.id }}">Снимите содержимое ящика перед тем, как отдать комплект преподавателю.</p>
+              <input id="return-photo-{{ loan.id }}" name="return_photo" type="file" accept="image/*" capture="environment" aria-describedby="return-photo-hint-{{ loan.id }}" required>
+              <button class="button" type="submit" name="action" value="regular" {% if server_now < loan.due_at %}hidden{% endif %}>Закончить сессию</button>
+              <button class="button button-secondary" type="submit" name="action" value="early" {% if server_now >= loan.due_at %}hidden{% endif %}>Завершить досрочно</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel empty-state">
+      <p>Здесь появятся ваши сессии после сканирования QR и получения комплекта.</p>
+      <a class="button" href="{{ url_for('scan') }}">Открыть сканер</a>
+    </div>
+  {% endif %}
+{% endblock %}

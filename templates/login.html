@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Вход · Учёт оборудования{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Вход</h1>
+    <p>Вход для студентов и преподавателей.</p>
+  </div>
+  <form class="panel login-form" action="{{ url_for('login') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Логин</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" required>
+    <label for="password">Пароль</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <button class="button" type="submit">Войти</button>
+  </form>
+  <p class="form-footer"><a href="{{ url_for('register') }}">Зарегистрироваться как студент</a></p>
+{% endblock %}

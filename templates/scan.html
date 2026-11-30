@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Сканер QR · Учёт оборудования{% endblock %}
+{% block scripts %}
+  <script defer src="{{ url_for('static', filename='vendor/jsQR.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='scanner.js') }}"></script>
+{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Сканер QR</h1>
+    <p>Наведите камеру на QR-код на ящике с оборудованием.</p>
+  </div>
+  <section class="panel scanner" id="scanner" data-qr-root="{{ url_for('intake', token='TOKEN') }}">
+    <video id="camera" aria-label="Камера для сканирования QR" autoplay muted playsinline hidden></video>
+    <p id="scanner-status" class="muted" role="status"></p>
+    <div class="action-row">
+      <button type="button" class="button" id="start-camera" hidden>Включить камеру</button>
+      <button type="button" class="button button-secondary" id="stop-camera" hidden>Выключить камеру</button>
+      <label class="button button-secondary" for="qr-photo">Снять QR-код</label>
+      <input type="file" id="qr-photo" class="visually-hidden" accept="image/*" capture="environment" aria-label="Снять или выбрать фото QR-кода">
+    </div>
+    <noscript><p>Включите JavaScript, чтобы пользоваться сканером.</p></noscript>
+  </section>
+{% endblock %}

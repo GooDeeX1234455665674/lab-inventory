@@ -1,0 +1,70 @@
+{% from 'session-card.html' import session_details %}
+{% extends 'base.html' %}
+{% block title %}Кабинет преподавателя · Учёт оборудования{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='sessions.js') }}"></script>{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <h1>Кабинет преподавателя</h1>
+    <p>Сессии студентов и QR-этикетки лабораторных комплектов.</p>
+  </div>
+  <nav class="section-nav" aria-label="Разделы кабинета">
+    <a href="#active">Активные</a>
+    <a href="#review">На проверке</a>
+    <a href="#checked">История</a>
+    <a href="#labels">QR-этикетки</a>
+    <a href="{{ url_for('teacher_dashboard') }}">Обновить список</a>
+  </nav>
+  <div data-server-now="{{ server_now }}">
+    <section class="dashboard-section" id="active">
+      <h2>Активные сессии <span>{{ active | length }}</span></h2>
+      <div class="loan-list">
+        {% for loan in active %}
+          <article class="panel session-card">
+            <p class="countdown active-time" data-deadline="{{ loan.due_at }}"></p>
+            {{ session_details(loan, show_student=true) }}
+          </article>
+        {% else %}
+          <p class="muted">Сейчас студенты не используют комплекты.</p>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="dashboard-section" id="review">
+      <h2>На проверке <span>{{ review | length }}</span></h2>
+      <div class="loan-list">
+        {% for loan in review %}
+          <article class="panel session-card">
+            {{ session_details(loan, show_student=true) }}
+            <form class="session-actions" method="post" action="{{ url_for('check_session', loan_id=loan.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button" type="submit">Подтвердить проверку</button>
+            </form>
+          </article>
+        {% else %}
+          <p class="muted">Здесь появятся сессии, которые завершили студенты.</p>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="dashboard-section" id="checked">
+      <h2>История <span>{{ checked | length }}</span></h2>
+      <div class="loan-list">
+        {% for loan in checked %}
+          <article class="panel session-card">{{ session_details(loan, show_student=true) }}</article>
+        {% else %}
+          <p class="muted">Здесь появятся проверенные сессии.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <section class="dashboard-section" id="labels">
+    <h2>QR-этикетки</h2>
+    <div class="card-grid">
+      {% for kit in kits %}
+        <article class="panel label-card">
+          <h3>{{ kit.name }}</h3>
+          {% include 'kit-status.html' %}
+          <a href="{{ url_for('kit_qr', code=kit.code) }}" download="{{ kit.code }}.png">Скачать QR-код</a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
