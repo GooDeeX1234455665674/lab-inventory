@@ -60,6 +60,7 @@ KIT_QUERY = """
     FROM kits
     LEFT JOIN loans ON loans.kit_id = kits.id AND loans.checked_at IS NULL
 """
+KIT_FIELD_LIMITS = {"name": 120, "category": 80, "description": 500, "contents": 3000}
 SESSION_QUERY = """
     SELECT loans.id, loans.borrowed_at, loans.due_at, loans.returned_at,
            loans.missing, loans.end_reason, loans.checked_at, loans.photo IS NOT NULL AS has_photo,
@@ -400,6 +401,62 @@ def teacher_dashboard():
         review=[loan for loan in loans if loan["returned_at"] and not loan["checked_at"]],
         checked=[loan for loan in loans if loan["checked_at"]],
     )
+
+
+@app.route("/teacher/kits/new", methods=["GET", "POST"])
+@app.route("/teacher/kits/<int:kit_id>/edit", methods=["GET", "POST"])
+@role_required("teacher")
+def teacher_kit_form(kit_id=None):
+    db = database()
+    kit = None
+    if kit_id is not None:
+        kit = db.execute(KIT_QUERY + " WHERE kits.id = ?", (kit_id,)).fetchone()
+        if kit is None:
+            abort(404)
+        if kit["status"] != "available":
+            flash("Изменить комплект можно после подтверждения возврата.", "error")
+            return redirect(url_for("teacher_dashboard", _anchor="labels"), code=303)
+
+    if request.method == "GET":
+        values = dict(kit) if kit else {}
+        return render_template("kit-form.html", kit=kit, values=values, limits=KIT_FIELD_LIMITS)
+
+    values = {field: request.form.get(field, "").strip() for field in KIT_FIELD_LIMITS}
+    values["contents"] = "\n".join(
+        line.strip() for line in values["contents"].splitlines() if line.strip()
+    )
+    values["code"] = kit["code"] if kit else request.form.get("code", "").strip().lower()
+    if any(not values[field] or len(values[field]) > limit for field, limit in KIT_FIELD_LIMITS.items()):
+        flash("Заполните все поля и проверьте ограничения по длине.", "error")
+    elif kit is None and not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,39}", values["code"]):
+        flash("Введите код ящика из 1–40 латинских букв, цифр, дефисов или подчёркиваний. Начните с буквы или цифры.", "error")
+    else:
+        fields = tuple(values[field] for field in KIT_FIELD_LIMITS)
+        with db:
+            if kit is None:
+                result = db.execute(
+                    """INSERT INTO kits (name, category, description, contents, code, qr_token)
+                       VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(code) DO NOTHING""",
+                    (*fields, values["code"], secrets.token_urlsafe(18)),
+                )
+            else:
+                result = db.execute(
+                    """UPDATE kits SET name = ?, category = ?, description = ?, contents = ?
+                       WHERE id = ? AND NOT EXISTS (
+                           SELECT 1 FROM loans WHERE kit_id = kits.id AND checked_at IS NULL
+                       )""",
+                    (*fields, kit_id),
+                )
+        if result.rowcount:
+            flash("Комплект обновлён." if kit else "Комплект добавлен. QR-этикетка готова.", "success")
+            return redirect(url_for("teacher_dashboard", _anchor="labels"), code=303)
+        if kit:
+            flash("Комплект уже выдан. Изменить его можно после подтверждения возврата.", "error")
+            return redirect(url_for("teacher_dashboard", _anchor="labels"), code=303)
+        flash("Комплект с таким кодом ящика уже существует.", "error")
+        return render_template("kit-form.html", kit=kit, values=values, limits=KIT_FIELD_LIMITS), 409
+
+    return render_template("kit-form.html", kit=kit, values=values, limits=KIT_FIELD_LIMITS), 400
 
 
 @app.post("/teacher/sessions/<int:loan_id>/check")
