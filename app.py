@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import click
@@ -22,12 +23,29 @@ from database import close_database, database, prepare_demo
 
 
 app = Flask(__name__)
+production = os.environ.get("LAB_PRODUCTION") == "1"
+secret_key = os.environ.get("SECRET_KEY")
+teacher_password = os.environ.get("LAB_TEACHER_PASSWORD", "lab12345")
+base_url = os.environ.get("APP_BASE_URL", "").rstrip("/")
+if production:
+    origin = urlsplit(base_url)
+    if (origin.scheme != "https" or not origin.hostname or origin.path
+            or origin.username is not None or origin.query or origin.fragment):
+        raise RuntimeError("APP_BASE_URL должен содержать HTTPS-адрес приложения.")
+    if not secret_key or len(secret_key) < 32:
+        raise RuntimeError("Задайте постоянный SECRET_KEY длиной не менее 32 символов.")
+    if len(teacher_password) < 12:
+        raise RuntimeError("Задайте LAB_TEACHER_PASSWORD длиной не менее 12 символов.")
+
 app.config.update(
-    SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+    SECRET_KEY=secret_key or secrets.token_hex(32),
+    APP_BASE_URL=base_url,
     DATABASE=os.environ.get("LAB_DATABASE") or Path(app.instance_path) / "lab.sqlite3",
-    LAB_TEACHER_PASSWORD=os.environ.get("LAB_TEACHER_PASSWORD", "lab12345"),
+    LAB_PRODUCTION=production,
+    LAB_TEACHER_PASSWORD=teacher_password,
     LAB_SESSION_MINUTES=max(1, int(os.environ.get("LAB_SESSION_MINUTES", "90"))),
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=production,
     MAX_CONTENT_LENGTH=16 * 1024 * 1024,
 )
 app.teardown_appcontext(close_database)
@@ -243,7 +261,7 @@ def kit_qr(code):
     if kit is None or not kit["qr_token"]:
         abort(404)
 
-    base = (os.environ.get("APP_BASE_URL") or request.url_root).rstrip("/")
+    base = app.config["APP_BASE_URL"] or request.url_root.rstrip("/")
     target = base + url_for("intake", token=kit["qr_token"])
     buffer = BytesIO()
     qrcode.make(target).save(buffer, format="PNG")

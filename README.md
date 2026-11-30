@@ -37,6 +37,80 @@ python3 -m venv .venv
 
 При локальном HTTP используется распознавание по снимку. Камера в реальном времени в браузере доступна при открытии сайта по HTTPS, а на компьютере её можно проверить на localhost. На телефоне браузеру может потребоваться разрешение на камеру. Для демонстрации используйте вымышленные данные. Для работы с реальными студентами разверните сайт по HTTPS и задайте пароль преподавателя переменной **LAB_TEACHER_PASSWORD** перед первым запуском **seed-demo** на новой базе.
 
+## Установка веб-приложения на iPhone
+
+1. Откройте HTTPS-адрес приложения в Safari.
+2. Нажмите «Поделиться» → «На экран „Домой“». Включите «Открывать как веб-приложение» и нажмите «Добавить».
+3. Запустите «Учёт наборов» с экрана «Домой». Войдите или зарегистрируйтесь, откройте сканер и разрешите доступ к камере.
+
+Студент на iPhone и преподаватель в браузере используют один адрес и общую базу. Для сканирования, выдачи и возврата требуется связь с сервером. Печатайте QR-этикетки из кабинета преподавателя на сервере, чтобы они вели на его HTTPS-адрес.
+
+## Развёртывание на PythonAnywhere
+
+На бесплатном аккаунте можно разместить одно веб-приложение. Проверяйте дату окончания работы сервиса в разделе **Web** перед демонстрацией.
+
+1. Загрузите исходники в папку `lab-inventory` в своём домашнем каталоге. В разделе **Web** выберите **Add a new web app** → **Manual configuration** и Python 3.12.
+2. В консоли выполните команды. Укажите HTTPS-адрес из раздела **Web**. Конфигурация и база будут храниться в `~/lab-data`, отдельно от исходников.
+
+   ```bash
+   cd ~/lab-inventory
+   python3.12 -m venv ~/.virtualenvs/lab-inventory
+   source ~/.virtualenvs/lab-inventory/bin/activate
+   python -m pip install -r requirements.txt
+   ```
+
+   ```bash
+   read -r -p 'HTTPS-адрес приложения: ' lab_inventory_origin
+   APP_BASE_URL="$lab_inventory_origin" python - <<'PY'
+   import json
+   import os
+   import secrets
+   from getpass import getpass
+   from pathlib import Path
+
+   data = Path.home() / "lab-data"
+   data.mkdir(mode=0o700, exist_ok=True)
+   config = data / "config.json"
+   if config.exists():
+       settings = json.loads(config.read_text(encoding="utf-8"))
+   else:
+       settings = {
+           "LAB_PRODUCTION": "1",
+           "APP_BASE_URL": os.environ["APP_BASE_URL"].strip(),
+           "LAB_DATABASE": str(data / "lab.sqlite3"),
+           "SECRET_KEY": secrets.token_hex(32),
+           "LAB_TEACHER_PASSWORD": getpass("Пароль преподавателя (от 12 символов): "),
+       }
+   os.environ.update(settings)
+   from app import app
+   from database import prepare_demo
+
+   if not config.exists():
+       with config.open("x", encoding="utf-8") as output:
+           json.dump(settings, output)
+   with app.app_context():
+       prepare_demo()
+   PY
+   ```
+
+3. В разделе **Web** укажите виртуальное окружение `~/.virtualenvs/lab-inventory`. В WSGI configuration file добавьте следующий код.
+
+   ```python
+   import json
+   import os
+   import sys
+   from pathlib import Path
+
+   home = Path.home()
+   os.environ.update(json.loads((home / "lab-data/config.json").read_text(encoding="utf-8")))
+   sys.path.insert(0, str(home / "lab-inventory"))
+   from app import app as application
+   ```
+
+4. Включите **Force HTTPS**, нажмите **Reload** и войдите на сайт под логином `teacher` и заданным паролем. При обновлении исходников используйте тот же `~/lab-data/config.json` и файл SQLite.
+
+[Инструкция PythonAnywhere по запуску Flask](https://help.pythonanywhere.com/pages/Flask/)
+
 ## Перенос данных из предыдущей версии
 
 Чтобы продолжить с существующими выдачами, остановите старый сервер и скопируйте папку **instance** из предыдущей версии в папку обновлённого проекта перед выполнением команды **seed-demo**. Команда обновит структуру базы и сохранит аккаунты, выдачи и QR-этикетки из второго этапа. В сессиях, завершённых до обновления, отображаются доступные снимки. При переносе с первого этапа скачайте новые QR-этикетки из кабинета преподавателя, а в старых аккаунтах заполните профиль при входе.

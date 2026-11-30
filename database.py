@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import current_app, g
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 def database():
@@ -96,12 +96,22 @@ def prepare_demo():
                 (secrets.token_urlsafe(18), kit["id"]),
             )
 
+        teacher_password_hash = generate_password_hash(current_app.config["LAB_TEACHER_PASSWORD"])
         db.execute(
             """INSERT INTO users (username, name, password_hash, role)
                VALUES ('teacher', 'Преподаватель', ?, 'teacher')
                ON CONFLICT(username) DO NOTHING""",
-            (generate_password_hash(current_app.config["LAB_TEACHER_PASSWORD"]),),
+            (teacher_password_hash,),
         )
-        teacher = db.execute("SELECT role FROM users WHERE username = 'teacher'").fetchone()
+        teacher = db.execute(
+            "SELECT id, role, password_hash FROM users WHERE username = 'teacher'"
+        ).fetchone()
         if teacher["role"] != "teacher":
             raise ValueError("Логин teacher уже занят. Освободите его в базе перед обновлением.")
+        if current_app.config["LAB_PRODUCTION"] and check_password_hash(
+            teacher["password_hash"], "lab12345"
+        ):
+            db.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (teacher_password_hash, teacher["id"]),
+            )
