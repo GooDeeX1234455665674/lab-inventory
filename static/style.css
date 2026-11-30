@@ -86,7 +86,7 @@ main.container { padding-block: 48px 64px; }
 .button:hover { color: #fff; background: var(--accent-dark); }
 .login-form { display: grid; gap: 8px; max-width: 400px; }
 .login-form label { font-weight: 600; }
-.login-form input:not([type=hidden]) {
+.login-form input:not([type=hidden]), .kit-edit-form textarea {
   width: 100%;
   min-height: 44px;
   margin-bottom: 8px;
@@ -165,6 +165,20 @@ main.container { padding-block: 48px 64px; }
 .dashboard-section h2 { margin: 0 0 12px; font-size: 1.3rem; }
 .dashboard-section h2 span { margin-left: 6px; color: var(--muted); font-size: .9rem; }
 .label-card { display: grid; justify-items: start; gap: 10px; }
+.section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.section-heading h2 { margin: 0; }
+.kit-edit-form { max-width: none; }
+.kit-edit-form textarea { resize: vertical; }
+.kit-edit-form button { justify-self: start; }
+.kit-edit-form p { margin: 0 0 12px; }
+.kit-edit-form .field-help { margin-top: -8px; }
+.install-help { margin-top: 24px; }
+.install-help summary { width: fit-content; color: var(--accent); cursor: pointer; }
+.install-help p { margin: 8px 0 0; }
+
+@media (display-mode: standalone) {
+  .install-help { display: none; }
+}
 
 @media (max-width: 520px) {
   .photo-form .button, .session-actions .button { width: 100%; }

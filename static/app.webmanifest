@@ -2,6 +2,7 @@
   "id": "../",
   "name": "Учёт лабораторного оборудования",
   "short_name": "Учёт наборов",
+  "description": "Выдача лабораторных комплектов по QR-коду и учёт возвратов.",
   "lang": "ru",
   "start_url": "../",
   "scope": "../",
@@ -10,6 +11,7 @@
   "theme_color": "#f5f7fa",
   "icons": [
     {"src": "app-icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "app-icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "app-icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
