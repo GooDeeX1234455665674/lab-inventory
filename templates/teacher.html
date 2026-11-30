@@ -5,13 +5,13 @@
 {% block content %}
   <div class="page-heading">
     <h1>Кабинет преподавателя</h1>
-    <p>Сессии студентов и QR-этикетки лабораторных комплектов.</p>
+    <p>Сессии студентов и управление лабораторными комплектами.</p>
   </div>
   <nav class="section-nav" aria-label="Разделы кабинета">
     <a href="#active">Активные</a>
     <a href="#review">На проверке</a>
     <a href="#checked">История</a>
-    <a href="#labels">QR-этикетки</a>
+    <a href="#labels">Комплекты</a>
     <a href="{{ url_for('teacher_dashboard') }}">Обновить список</a>
   </nav>
   <div data-server-now="{{ server_now }}">
@@ -56,14 +56,27 @@
     </section>
   </div>
   <section class="dashboard-section" id="labels">
-    <h2>QR-этикетки</h2>
+    <div class="section-heading">
+      <h2>Комплекты</h2>
+      <a class="button" href="{{ url_for('teacher_kit_form') }}">Добавить комплект</a>
+    </div>
     <div class="card-grid">
       {% for kit in kits %}
         <article class="panel label-card">
           <h3>{{ kit.name }}</h3>
-          {% include 'kit-status.html' %}
-          <a href="{{ url_for('kit_qr', code=kit.code) }}" download="{{ kit.code }}.png">Скачать QR-код</a>
+          <div class="card-top">
+            <span class="category">{{ kit.code }} · {{ kit.category }}</span>
+            {% include 'kit-status.html' %}
+          </div>
+          <div class="action-row">
+            {% if kit.status == 'available' %}
+              <a class="button button-secondary" href="{{ url_for('teacher_kit_form', kit_id=kit.id) }}">Редактировать</a>
+            {% endif %}
+            <a class="button button-secondary" href="{{ url_for('kit_qr', code=kit.code) }}" download="{{ kit.code }}.png">Скачать QR-код</a>
+          </div>
         </article>
+      {% else %}
+        <p class="muted">Добавьте первый комплект, чтобы получить его QR-код.</p>
       {% endfor %}
     </div>
   </section>
