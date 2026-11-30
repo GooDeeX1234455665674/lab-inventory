@@ -1,11 +1,11 @@
-{% extends 'base.html' %}
+{% extends 'account.html' %}
 {% block title %}{{ 'Профиль' if editing else 'Регистрация' }} · Учёт оборудования{% endblock %}
-{% block content %}
+{% block account %}
   <div class="page-heading">
-    <h1>{{ 'Заполните профиль' if editing else 'Регистрация студента' }}</h1>
+    <h1 id="account-title">{{ 'Заполните профиль' if editing else 'Регистрация студента' }}</h1>
     <p>По этим данным преподаватель увидит, кто взял комплект.</p>
   </div>
-  <form class="panel login-form" action="{{ url_for('profile' if editing else 'register') }}" method="post">
+  <form class="login-form" action="{{ url_for('profile' if editing else 'register') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="name">ФИО</label>
     <input id="name" name="name" autocomplete="name" maxlength="120" value="{{ values.get('name') or '' }}" required>
