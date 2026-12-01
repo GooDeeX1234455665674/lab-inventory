@@ -45,11 +45,7 @@ body::after {
   background-position: right 4vw bottom -46px;
   opacity: .31;
 }
-.welcome-page::after {
-  background-size: clamp(415px, 44vw, 650px);
-  background-position: left max(-26px, calc((100vw - 1200px) / 2)) top max(336px, 34vh);
-  opacity: .96;
-}
+.welcome-page::after { content: none; }
 a { color: var(--accent); }
 a:hover { color: var(--accent-dark); }
 :focus-visible { outline: 3px solid #3763ce; outline-offset: 4px; }
@@ -175,6 +171,12 @@ main.container { padding-block: 38px 64px; }
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
+.welcome-art {
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin: 4px auto 0;
+  background: url("baikal-seal.webp") center / contain no-repeat;
+}
 .login-form { display: grid; gap: 8px; max-width: 400px; }
 .login-form label { font-weight: 600; }
 .login-form input:not([type=hidden]), .kit-edit-form textarea {
@@ -189,6 +191,28 @@ main.container { padding-block: 38px 64px; }
   box-shadow: inset 0 1px 4px #31579e12;
   font: inherit;
 }
+.registration-form input[aria-invalid="true"] {
+  border-color: #b94343;
+  background: #fff7f7;
+  scroll-margin-block: 36px;
+}
+.registration-form input[aria-invalid="true"]:focus-visible {
+  outline-color: #b94343;
+}
+.field-hint, .field-error {
+  margin: -7px 0 7px;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.field-hint { color: var(--muted); }
+.field-error {
+  padding: 8px 11px;
+  border-left: 3px solid #b94343;
+  border-radius: 6px;
+  background: #ffe9e6;
+  color: #8a2824;
+  font-weight: 600;
+}
 .notice { margin: 0 0 20px; padding: 12px 16px; border-radius: 8px; }
 .notice-success { color: #185d45; background: #e4f5eb; }
 .notice-error { color: #8a2824; background: #ffe9e6; }
@@ -198,15 +222,12 @@ main.container { padding-block: 38px 64px; }
 @media (max-width: 760px) {
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .account-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .welcome-panel { display: flex; align-items: center; min-height: 164px; padding: 10px 0; }
-  .welcome-copy { max-width: 60%; }
+  .welcome-panel { display: flex; align-items: center; gap: 8px; min-height: 152px; padding: 8px 0; }
+  .welcome-copy { flex: 1; min-width: 0; }
+  .welcome-art { flex: 0 0 auto; width: min(42%, 235px); margin: 0; }
   .welcome-copy .welcome-title { font-size: clamp(1.35rem, 4.8vw, 2.55rem); }
   .welcome-copy p, .welcome-copy .welcome-caption { margin-top: 8px; font-size: .88rem; }
   body::after { background-position: right -49px bottom -56px; background-size: min(67vw, 420px); }
-  .welcome-page::after {
-    background-position: right -17px top 105px;
-    background-size: clamp(160px, 43vw, 320px);
-  }
 }
 
 @media (max-width: 520px) {
@@ -318,7 +339,7 @@ main.container { padding-block: 38px 64px; }
 }
 
 @media (forced-colors: active) {
-  body::before, body::after { display: none; }
+  body::before, body::after, .welcome-art { display: none; }
   .header-inner, .panel, .install-help {
     border-color: CanvasText;
     background: Canvas;
