@@ -145,13 +145,21 @@ def role_required(role):
     return decorator
 
 
+PROFILE_FIELDS = {"name": 120, "faculty": 120, "study_group": 40}
+
+
 def profile_fields():
-    return tuple(" ".join(request.form.get(field, "").split())
-                 for field in ("name", "faculty", "study_group"))
+    return {field: " ".join(request.form.get(field, "").split()) for field in PROFILE_FIELDS}
 
 
-def valid_profile(fields):
-    return all(fields) and all(len(value) <= limit for value, limit in zip(fields, (120, 120, 40)))
+def profile_errors(fields):
+    errors = {}
+    for field, limit in PROFILE_FIELDS.items():
+        if not fields[field]:
+            errors[field] = "Заполните это поле."
+        elif len(fields[field]) > limit:
+            errors[field] = f"Максимум {limit} символов."
+    return errors
 
 
 @app.get("/")
@@ -166,31 +174,34 @@ def register():
     if g.user:
         return redirect(url_for("home"))
 
+    errors = {}
     if request.method == "POST":
         fields = profile_fields()
         username = request.form.get("username", "").strip().lower()
         password = request.form.get("password", "")
-        if not valid_profile(fields):
-            flash("Заполните ФИО, факультет и группу.", "error")
-        elif username == "teacher" or not re.fullmatch(r"[a-z0-9_-]{3,40}", username):
-            flash("Выберите логин из 3–40 латинских букв, цифр, дефисов или подчёркиваний.", "error")
-        elif not 8 <= len(password) <= 128:
-            flash("Пароль должен содержать от 8 до 128 символов.", "error")
-        else:
+        errors = profile_errors(fields)
+        if not re.fullmatch(r"[a-z0-9_-]{3,40}", username):
+            errors["username"] = "Используйте 3–40 символов: латинские буквы, цифры, дефис или подчёркивание."
+        elif username == "teacher":
+            errors["username"] = "Этот логин зарезервирован. Выберите другой."
+        if not 8 <= len(password) <= 128:
+            errors["password"] = "Введите пароль длиной от 8 до 128 символов."
+        if not errors:
             db = database()
             with db:
                 user = db.execute(
                     """INSERT INTO users (name, faculty, study_group, username, password_hash)
-                       VALUES (?, ?, ?, ?, ?) ON CONFLICT(username) DO NOTHING""",
-                    (*fields, username, generate_password_hash(password)),
+                       VALUES (:name, :faculty, :study_group, :username, :password_hash)
+                       ON CONFLICT(username) DO NOTHING""",
+                    dict(fields, username=username, password_hash=generate_password_hash(password)),
                 )
             if user.rowcount:
                 session.clear()
                 session["user_id"] = user.lastrowid
                 return redirect(url_for("scan"), code=303)
-            flash("Этот логин уже занят.", "error")
+            errors["username"] = "Этот логин уже занят. Выберите другой."
 
-    return render_template("register.html", editing=False, values=request.form)
+    return render_template("register.html", editing=False, values=request.form, errors=errors)
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -200,20 +211,22 @@ def profile():
     if g.user["role"] != "student":
         abort(403)
 
+    errors = {}
     if request.method == "POST":
         fields = profile_fields()
-        if valid_profile(fields):
+        errors = profile_errors(fields)
+        if not errors:
             db = database()
             with db:
                 db.execute(
-                    "UPDATE users SET name = ?, faculty = ?, study_group = ? WHERE id = ?",
-                    (*fields, g.user["id"]),
+                    """UPDATE users SET name = :name, faculty = :faculty, study_group = :study_group
+                       WHERE id = :id""",
+                    dict(fields, id=g.user["id"]),
                 )
             return redirect(url_for("scan"), code=303)
-        flash("Заполните ФИО, факультет и группу.", "error")
 
     values = request.form if request.method == "POST" else dict(g.user)
-    return render_template("register.html", editing=True, values=values)
+    return render_template("register.html", editing=True, values=values, errors=errors)
 
 
 @app.route("/login", methods=["GET", "POST"])
