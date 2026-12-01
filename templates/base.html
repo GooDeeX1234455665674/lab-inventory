@@ -43,12 +43,8 @@
       <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
     {% endfor %}
     {% block content %}{% endblock %}
-    {% if not g.user or request.endpoint == 'scan' %}
-      <details class="install-help muted">
-        <summary>Установить на телефон</summary>
-        <p><strong>Android.</strong> В Chrome нажмите ⋮ → «Установить и создать ярлык» → «Установить».</p>
-        <p><strong>iPhone.</strong> В Safari нажмите «Поделиться» → «На экран „Домой“» и включите «Открывать как веб-приложение».</p>
-      </details>
+    {% if request.endpoint == 'scan' %}
+      {% include 'install-help.html' %}
     {% endif %}
   </main>
 </body>

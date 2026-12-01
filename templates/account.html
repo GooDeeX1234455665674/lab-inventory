@@ -10,8 +10,13 @@
         </div>
       </aside>
     {% endif %}
-    <section class="panel account-panel" aria-labelledby="account-title">
-      {% block account %}{% endblock %}
-    </section>
+    <div>
+      <section class="panel account-panel" aria-labelledby="account-title">
+        {% block account %}{% endblock %}
+      </section>
+      {% if not editing %}
+        {% include 'install-help.html' %}
+      {% endif %}
+    </div>
   </div>
 {% endblock %}
