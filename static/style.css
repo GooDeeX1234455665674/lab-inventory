@@ -46,8 +46,8 @@ body::after {
   opacity: .31;
 }
 .welcome-page::after {
-  background-size: clamp(415px, 47vw, 650px);
-  background-position: left max(-55px, calc(50% - 630px)) top clamp(218px, 32vh, 285px);
+  background-size: clamp(415px, 44vw, 650px);
+  background-position: left max(-26px, calc((100vw - 1200px) / 2)) top max(336px, 34vh);
   opacity: .96;
 }
 a { color: var(--accent); }
