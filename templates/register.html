@@ -1,23 +1,46 @@
 {% extends 'account.html' %}
 {% block title %}{{ 'Профиль' if editing else 'Регистрация' }} · Учёт оборудования{% endblock %}
+{% block scripts %}
+  {% if errors %}<script defer src="{{ url_for('static', filename='form-feedback.js') }}"></script>{% endif %}
+{% endblock %}
+
+{% macro field_feedback(field, hint='') -%}
+  {% if field in errors %} aria-invalid="true"{% endif %}
+  {% if field in errors or hint %} aria-describedby="{{ field ~ '-error' if field in errors else '' }}{{ ' ' if field in errors and hint else '' }}{{ hint }}"{% endif %}
+{%- endmacro %}
+
+{% macro field_error(field) -%}
+  {% if field in errors %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+{%- endmacro %}
+
 {% block account %}
   <div class="page-heading">
     <h1 id="account-title">{{ 'Заполните профиль' if editing else 'Регистрация студента' }}</h1>
     <p>По этим данным преподаватель увидит, кто взял комплект.</p>
   </div>
-  <form class="login-form" action="{{ url_for('profile' if editing else 'register') }}" method="post">
+  <form class="login-form registration-form" action="{{ url_for('profile' if editing else 'register') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="name">ФИО</label>
-    <input id="name" name="name" autocomplete="name" maxlength="120" value="{{ values.get('name') or '' }}" required>
+    <input id="name" name="name" autocomplete="name" maxlength="120" value="{{ values.get('name') or '' }}" required{{ field_feedback('name') }}>
+    {{ field_error('name') }}
     <label for="faculty">Факультет / институт</label>
-    <input id="faculty" name="faculty" maxlength="120" value="{{ values.get('faculty') or '' }}" required>
+    <input id="faculty" name="faculty" maxlength="120" value="{{ values.get('faculty') or '' }}" required{{ field_feedback('faculty') }}>
+    {{ field_error('faculty') }}
     <label for="study_group">Группа</label>
-    <input id="study_group" name="study_group" maxlength="40" value="{{ values.get('study_group') or '' }}" required>
+    <input id="study_group" name="study_group" maxlength="40" value="{{ values.get('study_group') or '' }}" required{{ field_feedback('study_group') }}>
+    {{ field_error('study_group') }}
     {% if not editing %}
       <label for="username">Логин</label>
-      <input id="username" name="username" autocomplete="username" autocapitalize="none" minlength="3" maxlength="40" value="{{ values.get('username', '') }}" required>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+        minlength="3" maxlength="40" value="{{ values.get('username', '') }}" required{{ field_feedback('username', 'username-hint') }}>
+      {{ field_error('username') }}
+      <p class="field-hint" id="username-hint">
+        {% if 'username' in errors %}Пример: <strong>student_23</strong>.
+        {% else %}3–40 символов латиницей. Можно добавить цифры, дефис и подчёркивание. Пример: <strong>student_23</strong>.{% endif %}
+      </p>
       <label for="password">Пароль</label>
-      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required{{ field_feedback('password') }}>
+      {{ field_error('password') }}
     {% endif %}
     <button class="button" type="submit">{{ 'Сохранить' if editing else 'Зарегистрироваться' }}</button>
   </form>

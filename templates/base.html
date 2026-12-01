@@ -7,7 +7,7 @@
   <title>{% block title %}Учёт оборудования{% endblock %}</title>
   <link rel="manifest" href="{{ url_for('static', filename='app.webmanifest') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='app-icon-180.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
   {% block scripts %}{% endblock %}
 </head>
 <body{% if not g.user %} class="welcome-page"{% endif %}>
