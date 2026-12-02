@@ -7,7 +7,7 @@
   </div>
   <div class="card-grid">
     {% for kit in kits %}
-      <article class="panel kit-card">
+      <article class="panel kit-card" data-status="{{ kit.status }}">
         <div class="card-top">
           <span class="category">{{ kit.category }}</span>
           {% include 'kit-status.html' %}
