@@ -1,23 +1,15 @@
 {% extends 'base.html' %}
 {% block content %}
   <div class="account-layout{% if editing %} account-layout-profile{% endif %}">
+    <section class="panel account-panel" aria-labelledby="account-title">
+      {% block account %}{% endblock %}
+    </section>
     {% if not editing %}
-      <aside class="welcome-panel">
-        <div class="welcome-copy">
-          <p class="welcome-caption">Курсовой проект ИРНИТУ</p>
-          <p class="welcome-title">Лабораторные комплекты</p>
-          <p>Получение и возврат по QR-коду.</p>
-        </div>
-        <div class="welcome-art" aria-hidden="true"></div>
+      <aside class="panel account-help" aria-labelledby="account-help-title">
+        <h2 id="account-help-title">Лабораторные комплекты</h2>
+        <p class="muted">Получение и возврат по QR-коду.</p>
+        {% include 'install-help.html' %}
       </aside>
     {% endif %}
-    <div>
-      <section class="panel account-panel" aria-labelledby="account-title">
-        {% block account %}{% endblock %}
-      </section>
-      {% if not editing %}
-        {% include 'install-help.html' %}
-      {% endif %}
-    </div>
   </div>
 {% endblock %}

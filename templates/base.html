@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eaf1ff">
+  <meta name="theme-color" content="#ffffff">
   <title>{% block title %}Учёт оборудования{% endblock %}</title>
   <link rel="manifest" href="{{ url_for('static', filename='app.webmanifest') }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='app-icon-180.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=2) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
   {% block scripts %}{% endblock %}
 </head>
-<body{% if not g.user %} class="welcome-page"{% endif %}>
+<body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{{ url_for('home') }}">
         <img src="{{ url_for('static', filename='polytech-logo.svg') }}" width="46" height="52" alt="Иркутский Политех">
-        <span>Учёт оборудования</span>
+        <span>Учёт оборудования <small>Курсовой проект ИРНИТУ</small></span>
       </a>
       <nav aria-label="Основное меню">
         {% if g.user %}
