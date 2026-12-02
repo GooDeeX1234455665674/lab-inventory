@@ -85,7 +85,13 @@ main.container { padding-block: 32px 48px; }
   border-radius: 8px;
   background: var(--surface);
 }
-.kit-card { display: flex; flex-direction: column; align-items: flex-start; }
+.kit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 2px solid #87909f;
+}
+.kit-card[data-status="available"] { border-color: #31845e; }
 .card-top { display: flex; width: 100%; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .category { color: var(--muted); font-size: .85rem; font-weight: 600; }
 .status { display: inline-block; border-radius: 6px; padding: 5px 8px; font-size: .81rem; font-weight: 650; white-space: nowrap; }
