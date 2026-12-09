@@ -12,4 +12,7 @@
       </aside>
     {% endif %}
   </div>
+  {% if not editing %}
+    <p class="muted"><small>Сайт создан в учебных целях</small></p>
+  {% endif %}
 {% endblock %}
