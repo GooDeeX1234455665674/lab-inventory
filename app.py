@@ -186,6 +186,10 @@ def register():
             errors["username"] = "Этот логин зарезервирован. Выберите другой."
         if not 8 <= len(password) <= 128:
             errors["password"] = "Введите пароль длиной от 8 до 128 символов."
+        elif not password.strip():
+            errors["password"] = "Пароль не может состоять только из пробелов."
+        elif len(set(password)) == 1:
+            errors["password"] = "Пароль не может состоять из одного повторяющегося символа."
         if not errors:
             db = database()
             with db:
