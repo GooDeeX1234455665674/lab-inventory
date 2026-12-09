@@ -39,8 +39,9 @@
         {% else %}3–40 символов латиницей. Можно добавить цифры, дефис и подчёркивание. Пример: <strong>student_23</strong>.{% endif %}
       </p>
       <label for="password">Пароль</label>
-      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required{{ field_feedback('password') }}>
+      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required{{ field_feedback('password', 'password-hint') }}>
       {{ field_error('password') }}
+      <p class="field-hint" id="password-hint">8–128 символов. Пароль из одних пробелов или одного повторяющегося символа не подойдёт.</p>
     {% endif %}
     <button class="button" type="submit">{{ 'Сохранить' if editing else 'Зарегистрироваться' }}</button>
   </form>
