@@ -238,7 +238,13 @@ main.container { padding-block: 32px 48px; }
 .session-photos { display: flex; gap: 12px; max-width: 100%; }
 .session-photo { width: 132px; min-width: 0; font-size: .9rem; text-underline-offset: 3px; }
 .session-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 8px; background: #f1f4f9; margin-bottom: 5px; }
-.session-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.session-actions {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.session-actions input[type=file] { width: 100%; }
 .countdown { color: var(--accent-dark); font-weight: 650; font-variant-numeric: tabular-nums; }
 .active-time { margin: 0 0 14px; }
 .student-line { margin: 8px 0 0; font-weight: 600; }
@@ -280,7 +286,8 @@ main.container { padding-block: 32px 48px; }
 }
 
 @media (max-width: 520px) {
-  .photo-form .button, .session-actions .button { width: 100%; }
+  .photo-form:not(.session-actions) .button { width: 100%; }
+  .session-actions .button { justify-self: stretch; min-width: 0; text-align: center; }
 }
 
 @media (forced-colors: active) {
